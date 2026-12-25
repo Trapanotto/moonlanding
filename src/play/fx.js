@@ -18,9 +18,9 @@ export class Grains {
   clear() { this.p.fill(-1e4); this.geo.attributes.position.needsUpdate = true; }
 }
 const GLOW = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
-export function plume(r0, r1, len) { // open cone of glowing gas along -y
-  const g = new THREE.CylinderGeometry(r0, r1, len, 40, 1, true).translate(0, -len / 2, 0), m = new THREE.ShaderMaterial({ ...GLOW, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, t: { value: 0 }, c: { value: new THREE.Color(1, .72, .42) } }, vertexShader: 'varying vec2 u; varying vec3 n,e; void main(){ u=uv; vec4 m=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal; e=-m.xyz; gl_Position=projectionMatrix*m; }',
-    fragmentShader: 'varying vec2 u; varying vec3 n,e; uniform float k,t; uniform vec3 c; void main(){ float f=abs(dot(normalize(n+1e-6),normalize(e))); float y=1.-u.y; float d=pow(max(0.,1.-y),2.2)*(.5+.5*f)*smoothstep(0.,.5,f); float s=.85+.15*sin(y*46.-t*90.); vec3 q=mix(vec3(1.),c,smoothstep(0.,.25,y)); gl_FragColor=vec4(q*d*s*k*3.2,1.); }' });
+export function plume(r0, r1, len, h = 3.2) { // open cone of glowing gas along -y
+  const g = new THREE.CylinderGeometry(r0, r1, len, 40, 1, true).translate(0, -len / 2, 0), m = new THREE.ShaderMaterial({ ...GLOW, side: THREE.DoubleSide, uniforms: { k: { value: 0 }, t: { value: 0 }, h: { value: h }, c: { value: new THREE.Color(1, .72, .42) } }, vertexShader: 'varying vec2 u; varying vec3 n,e; void main(){ u=uv; vec4 m=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal; e=-m.xyz; gl_Position=projectionMatrix*m; }',
+    fragmentShader: 'varying vec2 u; varying vec3 n,e; uniform float k,t,h; uniform vec3 c; void main(){ float f=abs(dot(normalize(n+1e-6),normalize(e))); float y=1.-u.y; float d=pow(max(0.,1.-y),3.4)*f*f*smoothstep(0.,.6,f); float s=.85+.15*sin(y*46.-t*90.); vec3 q=mix(vec3(1.),c,smoothstep(0.,.25,y)); gl_FragColor=vec4(q*d*s*k*h,0.); }' });
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 12; o.visible = false; o.set = (k, t) => { m.uniforms.k.value = k; m.uniforms.t.value = t; o.visible = k > .01; o.scale.set(1, .35 + .65 * k, 1); }; return o;
 }
 export const glow = (hex, k = 3, o = {}) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), ...o });
@@ -31,7 +31,6 @@ export function groundMark(W, geo, color, { alpha = 1, off = .05, blending = THR
   const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.renderOrder = 4; return o;
 }
 export const ringGeo = (r, w, n = 96) => new THREE.RingGeometry(r - w, r + w, n, 1).rotateX(-Math.PI / 2);
-export function landingPad(W, R = 14) { const g = new THREE.Group(), box = (x, z, w, d) => new THREE.PlaneGeometry(w, d, Math.ceil(w * 2), Math.ceil(d * 2)).rotateX(-Math.PI / 2).translate(x, 0, z); g.add(groundMark(W, ringGeo(R, .16), new THREE.Color(.95, .93, .86), { alpha: .5 }), groundMark(W, merge([box(0, 0, .5, 7), box(-1.875, 0, 3.25, .5), box(1.875, 0, 3.25, .5)]), new THREE.Color(.95, .93, .86), { alpha: .62 })); const a = g.children.map(o => o.material.uniforms.a.value); g.fade = k => { g.visible = k > .01; g.children.forEach((o, i) => { o.material.uniforms.a.value = a[i] * k; }); }; return g; }
 export class Tracks { // two dark ribbons behind the rover, newest pieces overwrite the oldest
   constructor(W, n = 900) {
     this.n = n; this.i = 0; this.pos = new Float32Array(n * 2 * 4 * 3).fill(0); this.uv = new Float32Array(n * 2 * 4 * 2); const idx = []; for (let k = 0; k < n * 2; k++) { const a = k * 4; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } const g = this.g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(this.uv, 2)); g.setIndex(idx);

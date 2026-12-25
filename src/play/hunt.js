@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { V, tube, rbox, box, merge } from '../geo.js';
 import { lunarize } from '../materials.js';
 import { glow } from './fx.js';
+import { WEST } from '../env.js';
+// a place near the lander, moved out of the big crater when she stands close to it
+const clear = (ox, oz, x, z) => { let X = ox + x, Z = oz + z; const R = WEST.r + 38, a = X - WEST.x, b = Z - WEST.z, d = Math.hypot(a, b); if (d < R) { X = WEST.x + (a || .1) / (d || .1) * R; Z = WEST.z + b / (d || .1) * R; const e = X - ox, f = Z - oz, g = Math.hypot(e, f); if (g < 15) { X = ox + (e || .1) / (g || .1) * 15; Z = oz + f / (g || .1) * 15; } } return [X, Z]; };
 const CR = [[24, 14], [-31, 9], [17, -38], [-46, -31], [58, -12], [-66, 22], [44, 47], [-22, 58], [79, 34], [-88, -20]], MA = [[-19, -9, 5], [36, -24, 8], [-52, 40, 10], [70, 12, 13], [6, 72, 16]];
 const BEAM = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: 2 };
 const beam = (hex, h) => { const m = new THREE.ShaderMaterial({ ...BEAM, uniforms: { c: { value: new THREE.Color(hex) } }, vertexShader: 'varying float y; void main(){ y=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float y; uniform vec3 c; void main(){ gl_FragColor=vec4(c*pow(max(0.,1.-y),2.)*.55,1.); }' }); return new THREE.Mesh(new THREE.CylinderGeometry(.10, .10, h, 10, 1, true).translate(0, h / 2, 0), m); };
@@ -13,11 +16,11 @@ export class Hunt {
     this.items = [...CR.map(([x, z], i) => { const g = new THREE.Group(); g.add(new THREE.Mesh(body, wh), new THREE.Mesh(trim, or), beam(0xffa040, 16)); g.rotation.y = i * 1.7; return { g, x, z, h: 0, kind: 'crate', pts: 100, r: 1.5 }; }), ...MA.map(([x, z, h], i) => { const g = new THREE.Group(), L = []; for (const [a, b] of [[.22, .22], [-.22, .22], [-.22, -.22], [.22, -.22]]) L.push(tube(V(a * 1.8, -.2, b * 1.8), V(a * .7, h, b * .7), .022, .018, 8)); for (let y = .9; y < h; y += 1.1) { const k = .22 * (1.8 - 1.1 * y / h), c = [[k, k], [-k, k], [-k, -k], [k, -k]]; c.forEach(([a, b], j) => { const [d, e] = c[(j + 1) % 4], k2 = Math.max(0, y - 1.1); L.push(tube(V(a, y, b), V(d, y, e), .011, .011, 6), tube(V(a, y, b), V(d * 1.02, k2, e * 1.02), .008, .008, 5)); }); } g.add(new THREE.Mesh(merge(L), al), new THREE.Mesh(new THREE.CylinderGeometry(.55, .48, .07, 28).translate(0, h, 0), wh)); const c = new THREE.Mesh(new THREE.OctahedronGeometry(.27, 0).scale(.8, 1.35, .8), cry); c.position.y = h + .52; g.add(c); const b = beam(0x3fb8ff, 20); b.position.y = h; g.add(b); return { g, x, z, h: h + .5, kind: 'stone', pts: 300, r: 1.6, c, b }; })];
     this.items.forEach(o => this.root.add(o.g)); this.casters = this.items.map(o => o.g);
   }
-  place(ox, oz, ground) { this.root.visible = true; this.n = 0; for (const o of this.items) { o.got = false; o.fine = false; o.g.visible = true; if (o.c) o.c.visible = true; o.wx = ox + o.x; o.wz = oz + o.z; o.y = ground(o.wx, o.wz); o.g.position.set(o.wx, o.y, o.wz); } }
+  place(ox, oz, ground) { this.root.visible = true; this.n = 0; for (const o of this.items) { o.got = false; o.fine = false; o.g.visible = true; if (o.c) o.c.visible = true; [o.wx, o.wz] = clear(ox, oz, o.x, o.z); o.y = ground(o.wx, o.wz); o.g.position.set(o.wx, o.y, o.wz); } }
   hide() { this.root.visible = false; }
   // columns of light only while the player asks where things are
   beams(on) { for (const o of this.items) o.g.children.at(-1).visible = on && !o.got; }
-  spots(ox, oz) { return this.items.map(o => ({ x: ox + o.x, z: oz + o.z, r: o.h ? 1 : .8 })); }
+  spots(ox, oz) { return this.items.map(o => { const [x, z] = clear(ox, oz, o.x, o.z); return { x, z, r: o.h ? 1 : .8 }; }); }
   update(t, p, h, reach = 0) { // p: feet of the player
     if (!this.root.visible) return; let near = null, nd = 1e9; for (const o of this.items) { if (o.c?.visible) o.c.rotation.y = t * 1.2; const d = Math.hypot(p.x - o.wx, p.z - o.wz); if (!o.fine && d < 14) { o.fine = true; o.y = h(o.wx, o.wz); o.g.position.y = o.y; } if (o.got) continue; if (d < nd) { nd = d; near = o; } if (d < o.r + reach && Math.abs(p.y + .9 - (o.y + o.h + .2)) < (o.h ? 2.0 : 1.9)) { o.got = true; this.n++; if (o.c) o.c.visible = false; else o.g.visible = false; this.fx.puff(V(o.wx, o.y + o.h, o.wz), 50, 2.2, { up: 1.2, size: .04 }); this.onGet?.(o); } } this.nearest = near;
   }
@@ -30,8 +33,8 @@ export class Race {
     this.W = W; this.root = new THREE.Group(); W.scene.add(this.root); this.root.visible = false; const w = 4.2, arch = new THREE.TorusGeometry(w, .06, 10, 48, Math.PI), leg = merge([tube(V(-w, -.6, 0), V(-w, .05, 0), .12, .10, 12), tube(V(w, -.6, 0), V(w, .05, 0), .12, .10, 12)]), foot = lunarize(new THREE.MeshStandardMaterial({ color: 0xcfd0cc, roughness: .5 }), W.T.shared, W.sh, {}); this.w = w;
     this.g = GATES.map((q, i) => { const a = GATES[(i + GATES.length - 1) % GATES.length], b = GATES[(i + 1) % GATES.length], g = new THREE.Group(), m = glow(0xffb84a, 1), o = new THREE.Mesh(arch, m); g.add(o, new THREE.Mesh(leg, foot)); g.rotation.y = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); if (!i) { const f = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, 1.1).translate(0, w * .62, 0), new THREE.MeshBasicMaterial({ map: checker(), side: 2 })); g.add(f); } this.root.add(g); return { g, m, x: q[0], z: q[1] }; }); this.on = false; this.i = 0;
   }
-  place(ox, oz, ground) { this.root.visible = true; for (const q of this.g) { q.wx = ox + q.x; q.wz = oz + q.z; q.g.position.set(q.wx, ground(q.wx, q.wz), q.wz); q.fine = false; } this.stop(); }
-  spots(ox, oz) { const o = []; this.g.forEach((q, i) => { o.push({ x: ox + q.x, z: oz + q.z, r: 4.5 }); const n = this.g[(i + 1) % this.g.length]; for (let k = 1; k < 5; k++) o.push({ x: ox + q.x + (n.x - q.x) * k / 5, z: oz + q.z + (n.z - q.z) * k / 5, r: 3, min: .5 }); }); return o; }
+  place(ox, oz, ground) { this.root.visible = true; for (const q of this.g) [q.wx, q.wz] = clear(ox, oz, q.x, q.z); const n = this.g.length; for (let i = 0; i < n; i++) { const q = this.g[i], a = this.g[(i + n - 1) % n], b = this.g[(i + 1) % n]; q.g.rotation.y = Math.atan2(-(b.wx - a.wx), -(b.wz - a.wz)); q.g.position.set(q.wx, ground(q.wx, q.wz), q.wz); q.fine = false; } this.stop(); }
+  spots(ox, oz) { const o = [], P = this.g.map(q => clear(ox, oz, q.x, q.z)); P.forEach(([x, z], i) => { o.push({ x, z, r: 6 }); const n = P[(i + 1) % P.length]; for (let k = 1; k < 5; k++) o.push({ x: x + (n[0] - x) * k / 5, z: z + (n[1] - z) * k / 5, r: 5, min: .4 }); }); return o; }
   hide() { this.root.visible = false; this.on = false; }
   stop() { this.on = false; this.i = 0; this.lap = 1; this.t = 0; this.last = null; this._tint(); }
   _tint() { this.g.forEach((q, i) => { const k = i === this.i, n = this.on && i === (this.i + 1) % this.g.length; q.m.color.set(k && this.on ? 0xf0b45a : 0xb9bcbd).multiplyScalar(k ? 1.1 : n ? .45 : .3); }); }

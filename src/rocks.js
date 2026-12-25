@@ -47,6 +47,7 @@ export class Rocks {
     this.keys = CLASSES.map(() => null);
     this.lists = CLASSES.map(() => null);
     this.exclude = []; // {x,z,r}
+    this.field = 0;    // denser ejecta west of the crater, in patches with a few clear places
     const mat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: { ...terrain.shared, ...shadow, uSun: { value: SUN_DIR }, uDy: terrain.uDy },
       vertexShader: /* glsl */`${VERT_COMMON}\n${TERRAIN_SAMPLE}\n uniform float uDy; out vec3 vW,vN,vL; flat out float vS; flat out vec2 vR;
@@ -103,6 +104,7 @@ export class Rocks {
       const ray = 0.45 + 0.55 * Math.sin(Math.atan2(z - WEST.z, x - WEST.x) * 5 + dw * 1.7) * Math.sin(Math.atan2(z - WEST.z, x - WEST.x) * 11 + 1);
       let f = dw < 0.6 ? 0.25 : dw < 1 ? 0.55 : Math.exp(-(dw - 1) * 1.25) * (0.35 + 0.65 * Math.max(0, ray) + (dw < 1.25 ? 0.35 : 0));
       if (dl > 0.7 && dl < 2.2) f += 0.14 * (k > 0 ? 1 : 0.25);
+      if (this.field && z < 150 && z > -45) { const e = Math.min(1, (150 - z) / 40, (z + 45) / 50), g = hash(Math.floor(x / 26), Math.floor(z / 26), 91); f += this.field * e * (g > .8 ? 0 : .35 + g); }
       const cl = hash(Math.floor(i / 4), Math.floor(j / 4), k * 8 + 5); const p = c.p * (0.25 + 1.8 * cl * cl) + c.w * f;
       if (hash(i, j, k * 8 + 3) > p) continue;
       const u = hash(i, j, k * 8 + 4), D = c.a * Math.pow(1 / (1 - u * (1 - Math.pow(c.a / c.b, c.e || 2.4))), 1 / (c.e || 2.4));

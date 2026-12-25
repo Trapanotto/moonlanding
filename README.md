@@ -1,6 +1,6 @@
 # Eagle: Mondlandung im Browser
 
-Lande die Mondfähre von Hand, von aussen gesehen: Schub, Lage und Drift liegen ganz bei dir, nichts richtet sich von selbst auf, und der Treibstoff ist knapp. Drei Sterne gibt es nur, wenn du weich, gerade und mitten auf dem Kreuz aufsetzt. Danach steigst du aus und siehst den Mond durch den Helm: hüpfen, mit dem Jetpack fliegen, Rover fahren, Golf spielen, Kisten und Kristalle sammeln und die Aufgaben von Apollo 11 erledigen. Das Fernsehbild überträgt live zur Erde.
+Lande die Mondfähre von Hand, von aussen gesehen: Wie 1969 steuert der Computer auf einen Krater voller Felsblöcke zu, und der Treibstoff reicht für gut eine Minute. Du fliegst darüber hinweg, suchst selbst eine freie, ebene Stelle und setzt auf. Der Computer hält nur Lage und Sinkrate, die du vorgibst. Drei Sterne gibt es, wenn du weich, eben und mit Treibstoffreserve landest. Danach steigst du aus und siehst den Mond durch den Helm: hüpfen, mit dem Jetpack fliegen, Rover fahren, Golf spielen, Kisten und Kristalle sammeln und die Aufgaben von Apollo 11 erledigen. Das Fernsehbild überträgt live zur Erde.
 
 **Im Browser spielen:** https://trapanotto.github.io/moonlanding/
 
@@ -19,10 +19,10 @@ Der Browser öffnet `http://localhost:5173`. Das Spiel wählt die Bildqualität 
 
 | Landung | |
 | --- | --- |
-| W A S D | Fähre in diese Richtung kippen |
-| Leertaste | Haupttriebwerk |
-| Umschalt | dazu: Turboschub |
-| Q / E | um die Hochachse drehen |
+| W A S D | neigen und so in diese Richtung fliegen; loslassen richtet auf |
+| Leertaste | Sinken abbremsen, steigen |
+| Umschalt | schneller sinken |
+| Q / E | drehen |
 | R | sofort neu starten |
 
 | Mond | |
