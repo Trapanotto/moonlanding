@@ -1,0 +1,23 @@
+{
+  "name": "moonlanding",
+  "version": "1.0.0",
+  "description": "Mondlandung der Apollo 11 aus der Sicht von Neil Armstrong",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite --open"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

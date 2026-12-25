@@ -1,0 +1,3 @@
+#!/bin/bash
+# largest jump of every joint between two frames while he climbs out: tools/joints.sh <outdir>
+timeout 55 node tools/live.mjs $1 "-|dbg.go('eva');dbg.walk();dbg.sim(.3);var B=G.eva.buzz;B.start(G.eva.lm);var N=B.bones.length,P=null,M=Array.from({length:N},()=>[0]),v=new THREE.Vector3();for(let f=0;f<60*32&&B.state==='ladder';f++){B.update(1/60,G.eva.bctx);B.group.updateMatrixWorld(true);const Q=B.bones.map(b=>b.getWorldPosition(new THREE.Vector3()));if(P)Q.forEach((q,i)=>{const d=q.distanceTo(P[i]);if(d>M[i][0])M[i]=[+d.toFixed(3),B.sub,+B.T.toFixed(2),+(f/60).toFixed(1)]});P=Q}M.map((m,i)=>[i,...m]).sort((a,b)=>b[1]-a[1]).slice(0,6)"

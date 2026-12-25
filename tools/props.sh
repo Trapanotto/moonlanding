@@ -1,0 +1,4 @@
+#!/bin/bash
+# flag, experiments and Aldrin from near: tools/props.sh <outdir>
+bash tools/out.sh $1 "-|E=G.eva;{const L=(x,z)=>E.lm.localToWorld(new THREE.Vector3(x,0,z));E.flag.visible=true;E.unfurl(1);E.flagged=true;const q=L(-3,-10);E.flag.position.set(q.x,E.ground(q.x,q.z)-.2,q.z);E.flag.rotation.set(.015,.3,.02);E._flagShadow();for(const [k,x,z] of [['psep',9,-13],['lrrr',6,-14.5],['swc',8.5,-7]]){const w=L(x,z);E._put(E.ex[k],w.x,w.z,.5);}E.exN=2;}dbg.sim(8)" "a|cam(-2.3,-12.5,-2.4,1.5,-10)" "b|cam(-1.5,-7.4,-2.4,1.3,-10)" "c|cam(6.2,-8.5,8.5,.8,-7)" "d|cam(5.8,-12.6,6,.1,-14.5)" "e|E.buzz.place(E.lm.localToWorld(new THREE.Vector3(-5,0,-12)).x,E.lm.localToWorld(new THREE.Vector3(-5,0,-12)).z,-1.2,E.bctx);cam(-2.6,-13.4,-5,1.2,-12)" "f|cam(0,-13,0,1.5,-3)"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -filter_complex "[0][1][2]hstack=3[x];[3][4][5]hstack=3[y];[x][y]vstack,scale=2400:-1" s.jpg

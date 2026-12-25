@@ -1,0 +1,4 @@
+#!/bin/bash
+# cabin views in the open browser: WS=... [NEW=1] tools/cab.sh outdir
+timeout 58 node tools/live.mjs $1 "-|dbg.go('flight');dbg.at(60,0,300);dbg.sim(.1);G.hud.root.style.display='none'" "a|G.gaze={yaw:0,pitch:-.25};G.render();G.render()" "b|G.gaze={yaw:1.35,pitch:-.05};G.render()" "c|G.gaze={yaw:.9,pitch:-.8};G.render()" "d|G.gaze={yaw:-1.3,pitch:-.12};G.render()" "e|G.gaze={yaw:-.3,pitch:.6};G.render()" "f|G.gaze={yaw:-2.05,pitch:-.15};G.render()" "g|G.gaze={yaw:.1,pitch:-1.15};G.render()" "h|G.gaze={yaw:1.7,pitch:-.7};G.render()" "i|G.gaze={yaw:.17,pitch:-.28};G.render()"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -i g.jpg -i h.jpg -filter_complex "[0]scale=1000:-1[a];[1]scale=1000:-1[b];[2]scale=1000:-1[c];[3]scale=1000:-1[d];[4]scale=1000:-1[e];[5]scale=1000:-1[f];[6]scale=1000:-1[g];[7]scale=1000:-1[h];[a][b]hstack[x];[c][d]hstack[y];[e][f]hstack[z];[g][h]hstack[w];[x][y][z][w]vstack=4" s.jpg

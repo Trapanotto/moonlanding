@@ -1,0 +1,4 @@
+#!/bin/bash
+# telephoto views of the crew in the cabin and of the gloves outside: tools/crew.sh <outdir>
+timeout 58 node tools/live.mjs $1 "-|dbg.go('flight');dbg.at(60,0,300);dbg.sim(.1);G.hud.root.style.display='none';window.F0||=G.fov;window.FV=0;G.fov=f=>window.F0.call(G,window.FV||f);window.tele=(y,p,f)=>{window.FV=f;G.gaze={yaw:y,pitch:p};G.render();G.render();return 0};0" "a|tele(-1.32,.0,17)" "b|tele(-1.35,-.30,30)" "c|tele(-.55,-1.02,26)" "d|tele(.35,-1.15,26)" "e|tele(-1.45,-.75,40)" "f|tele(1.7,-.75,50)" "-|FV=0;dbg.go('eva');dbg.walk();G.hud.root.style.display='none';G.eva.tool=1;G.eva.pitch=-.5;dbg.sim(1.2)" "g|G.eva.pitch=-.75;FV=36;dbg.sim(.3)" "h|G.eva.tool=0;FV=0;G.eva.pitch=-1.45;dbg.sim(.6)"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -i g.jpg -i h.jpg -filter_complex "[0][1]hstack[x];[2][3]hstack[y];[4][5]hstack[z];[6][7]hstack[w];[x][y][z][w]vstack=4,scale=2000:-1" s.jpg

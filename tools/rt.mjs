@@ -1,0 +1,10 @@
+// real-time run in its own tab: WS=... node tools/rt.mjs <quality> <seconds> <w> <h> <outdir>  -> frame statistics and stills
+import puppeteer from 'puppeteer-core'; import fs from 'node:fs';
+const [, , q = 'hoch', sec = '20', w = '1600', h = '900', out = '/tmp/rt'] = process.argv; fs.mkdirSync(out, { recursive: true });
+const b = await puppeteer.connect({ browserWSEndpoint: fs.readFileSync(process.env.WS, 'utf8'), defaultViewport: null }); const p = await b.newPage(); await p.setViewport({ width: +w, height: +h });
+p.on('pageerror', e => console.log('ERR', e.message)); const u = process.env.URL0 || 'http://localhost:4183/'; await p.goto(u + '?dbg', { waitUntil: 'domcontentloaded', timeout: 50000 });
+const key = await p.evaluate(() => JSON.stringify(localStorage)); console.log('store', key); if (process.env.KEY) { await p.evaluate((k, v) => localStorage.setItem(k, v), process.env.KEY, q); await p.reload({ waitUntil: 'domcontentloaded', timeout: 50000 }); }
+await p.waitForFunction('window.ready', { timeout: 55000 }); await p.screenshot({ path: out + '/menu.jpg', type: 'jpeg', quality: 85 });
+await p.evaluate(m => { dbg.go(m); requestAnimationFrame(t => G.loop(t)); if (m === 'flight') G.auto = 1; window.ft = []; let t = performance.now(); const f = () => { const n = performance.now(); ft.push(n - t); t = n; requestAnimationFrame(f); }; requestAnimationFrame(f); }, process.env.MODE || 'flight');
+await new Promise(r => setTimeout(r, +sec * 1000)); await p.screenshot({ path: out + '/play.jpg', type: 'jpeg', quality: 85 });
+console.log(q, await p.evaluate(() => { const a = ft.slice(5), s = [...a].sort((x, y) => x - y), n = s.length; return JSON.stringify({ frames: n, med: +s[n >> 1].toFixed(1), p95: +s[Math.floor(n * .95)].toFixed(1), p99: +s[Math.floor(n * .99)].toFixed(1), worst: s.slice(-5).map(v => Math.round(v)), when: a.map((v, i) => [v, i]).filter(v => v[0] > 60).slice(0, 8).map(v => v[1]), t: G.F.t.toFixed(1), res: [G.W.r.domElement.width, G.W.r.domElement.height] }); })); await p.close(); await b.disconnect();

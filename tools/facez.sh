@@ -1,0 +1,4 @@
+#!/bin/bash
+# his face: eyes open, eyes shut, talking, profile: tools/facez.sh <outdir> (fresh page)
+timeout 50 node tools/live.mjs $1 "-|dbg.go('flight');dbg.at(60,0,300);dbg.sim(.1);G.hud.root.style.display='none';window.PF||=G.fov;window.HV=(ry,c,j,f)=>{G.fov=()=>window.PF.call(G,f);G.gaze={yaw:-1.50,pitch:-.055};const C=G.C;C.life(0,0,false);C.buzzHead.rotation.set(0,ry,0);for(let i=0;i<9&&j!==undefined;i++){C.life(.02,j,false)}C.buzzHead.rotation.set(0,ry,0);C.blink(c);G.render();G.render()};0" "a|HV(1.1,0,0,12)" "b|HV(1.1,1,0,12)" "c|HV(1.0,0,.9,12)" "d|HV(0,0,0,12)" "e|HV(.9,0,0,30)" "-|G.fov=window.PF;0"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -filter_complex "[0]crop=900:900:500:0[a];[1]crop=900:900:500:0[b];[2]crop=900:900:500:0[c];[3]crop=900:900:500:0[d];[a][b]hstack[x];[c][d]hstack[y];[x][y]vstack" s.jpg

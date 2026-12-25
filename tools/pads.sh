@@ -1,0 +1,3 @@
+#!/bin/bash
+# gap between footpads and ground after a landing by the autopilot at several places: tools/pads.sh <outdir>
+timeout 58 node tools/live.mjs $1 "-|window.PG=()=>{const T=G.W.T,lm=G.W.lm;lm.updateMatrixWorld(true);T.probe=T.probeB=null;return lm.userData.pads.map(([a,b])=>{const w=lm.localToWorld(new THREE.Vector3(a,0,b));return +(w.y-T.height(w.x,w.z)).toFixed(3)}).join(' ')};window.LD=(x,z)=>{dbg.go('flight');dbg.at(12,x,z);G.auto=1;dbg.sim(60,g=>g.F.state==='down'||g.mode==='over',1/30,40);G.auto=0;G.F.engineStop();G.render();const a=PG(),p=[G.F.state,G.F.p.x.toFixed(1),G.F.p.z.toFixed(1)].join();dbg.sim(.5);G.startEva();G.render();return [p,a,PG()]};0" "-|LD(7.3,-133.3)" "-|LD(2,-128)" "-|LD(14,-120)" "-|LD(-9,-126)" "-|LD(20,-138)"

@@ -1,0 +1,1 @@
+cd "$1"; ffmpeg -v error -y -i a.jpg -vf "crop=900:900:350:0" a1.jpg; ffmpeg -v error -y -i b.jpg -vf "crop=900:900:350:0" b1.jpg; ffmpeg -v error -y -i a1.jpg -i r2.jpg -i b1.jpg -i r1.jpg -filter_complex "[0][1]hstack[x];[2][3]hstack[y];[x][y]vstack" cmp.jpg

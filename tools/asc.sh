@@ -1,0 +1,4 @@
+#!/bin/bash
+# lift-off in stills: tools/asc.sh <outdir>
+timeout 58 node tools/live.mjs $1 "-|dbg.go('eva');dbg.walk();const E=G.eva;E.flag.visible=true;E.unfurl(1);E.flagged=true;E.flag.position.copy(E.lm.localToWorld(new THREE.Vector3(-3,0,-9)));E.flag.position.y=E.ground(E.flag.position.x,E.flag.position.z)-.2;E.flag.rotation.set(.015,.3,.02);E._flagShadow();G.startAscent();G.hud.root.style.display='none';dbg.sim(.5)" "a|G.render()" "-|G.once.fireEngine=true;dbg.sim(4);G.asc.s='up';G.A.ignite();0" "b|G.gaze={yaw:.12,pitch:-.6};dbg.sim(1)" "c|dbg.sim(2)" "d|dbg.sim(4)" "e|G.gaze={yaw:.1,pitch:-.3};dbg.sim(6.5)" "f|dbg.sim(6)" "g|dbg.sim(15)" "h|dbg.sim(22)" "-|const A=G.A;[A.t,A.alt,A.v.length(),A.pos.z]"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -i g.jpg -i h.jpg -i a.jpg -filter_complex "[0][1][2]hstack=3[x];[3][4][5]hstack=3[y];[6][7][8]hstack=3[z];[x][y][z]vstack=3,scale=2400:-1" s.jpg

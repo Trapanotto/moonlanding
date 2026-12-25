@@ -1,0 +1,9 @@
+// Frame-time profile in real time: node tools/perf.mjs "js setup" seconds
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--window-size=1920,1080']});
+try{const p=await b.newPage();await p.setViewport({width:1920,height:1080});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto((process.env.URL0||'http://localhost:5173/')+'?live&q='+(process.env.QL||'hoch'),{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction('window.ready',{timeout:60000});
+await p.evaluate(process.argv[2]);await new Promise(r=>setTimeout(r,2500));
+await p.evaluate(()=>{window.rec=[];const T=G.W.T;let n=0,pr=0,bk=[];const o=T.bakeLevel.bind(T);T.bakeLevel=(l,x,z)=>{n++;bk.push(l);const t=performance.now();o(l,x,z);bt+=performance.now()-t};const q=T.readPatch.bind(T);T.readPatch=(...a)=>{const t=performance.now();q(...a);pr+=performance.now()-t};let bt=0;const R=G.W.rocks,u=R.update.bind(R);let rt=0;R.update=(...a)=>{const t=performance.now();u(...a);rt+=performance.now()-t};let l=performance.now();const f=()=>{const t=performance.now();rec.push([t-l,n,bt,pr,rt,bk.join(),(t-t0)/1000]);n=0;bt=pr=rt=0;bk=[];l=t;requestAnimationFrame(f)};window.t0=performance.now();requestAnimationFrame(f)});
+await new Promise(r=>setTimeout(r,1000*(+process.argv[3]||15)));
+console.log(await p.evaluate(()=>{const a=rec.slice(2).map(r=>r[0]).sort((x,y)=>x-y),q=k=>a[a.length*k|0].toFixed(1);return `n ${a.length} med ${q(.5)} p95 ${q(.95)} p99 ${q(.99)} p99.9 ${q(.999)} max ${a.at(-1).toFixed(1)}\n`+rec.slice(2).sort((x,y)=>y[0]-x[0]).slice(0,9).map(r=>`${r[0].toFixed(0)}ms bakes ${r[1]} [${r[5]}] bakeCPU ${r[2].toFixed(1)} probe ${r[3].toFixed(1)} rocks ${r[4].toFixed(1)} @${r[6].toFixed(1)}s`).join('\n')}));
+}finally{await b.close()}

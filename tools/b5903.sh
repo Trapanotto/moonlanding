@@ -1,0 +1,4 @@
+#!/bin/bash
+# Aldrin as in AS11-40-5903 next to the photograph: tools/b5903.sh <outdir> [pose]
+bash tools/out.sh $1 "a|window.PL=(x,z,tx,tz,p)=>{const L=G.eva.lm,w=L.localToWorld(new THREE.Vector3(x,0,z)),t=L.localToWorld(new THREE.Vector3(tx,0,tz)),B=G.eva.buzz;B.place(w.x,w.z,Math.atan2(-(t.x-w.x),-(t.z-w.z)),G.eva.bctx);B.pose(p||null)};PL(-6,-12,-3.4,-13.2);cam(-3.4,-13.2,-6,1.0,-12);1" "b|cam(-4.4,-12.7,-6,1.35,-12)" "c|cam(-7,-9.4,-6,1.0,-12)" "d|PL(-6,-12,-3.4,-13.2,'salute');cam(-4.0,-13.0,-6,1.2,-12,2.5)"
+cd $1; c="crop=iw*.5:ih:iw*.25:0,scale=888:1000"; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i "$2" -filter_complex "[0]$c[a];[1]$c[b];[2]$c[c];[3]$c[d];[4]crop=iw*.62:iw*.698:iw*.24:0,scale=888:1000[e];[a][b][e]hstack=3[x];[c][d]hstack,pad=2664:1000[y];[x][y]vstack" s.jpg

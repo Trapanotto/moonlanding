@@ -1,0 +1,4 @@
+#!/bin/bash
+# the other man at his window: window, gauges, glance across, blink, speaking: tools/life.sh <outdir>
+timeout 55 node tools/live.mjs $1 "-|dbg.go('flight');dbg.at(60,0,300);dbg.sim(.1);G.hud.root.style.display='none';window.F0||=G.fov;window.FV=0;G.fov=f=>window.F0.call(G,window.FV||f);window.tele=(y,p,f)=>{window.FV=f;G.gaze={yaw:y,pitch:p};G.render();G.render();return 0};window.lk=(y,p,j,b)=>{const L=G.C.lf;L.next=9;L.ty=y;L.tp=p;L.bl=9;L.b=0;for(let i=0;i<60;i++)G.C.life(.03,j);if(b){L.b=.11;G.C.life(.001,j)}return tele(-1.50,.0,15)};0" "a|lk(-.2,-.34,0)" "b|lk(.62,-.62,0)" "c|lk(1.3,-.02,0)" "d|lk(1.3,-.02,.9)" "e|lk(1.3,-.02,.4,1)" "f|lk(.34,-.4,1)" "-|FV=0;0"
+cd $1; for i in a b c d e f; do ffmpeg -v error -y -i $i.jpg -vf "crop=1000:900:500:0,scale=800:-1" _$i.jpg; done; ffmpeg -v error -y -i _a.jpg -i _b.jpg -i _c.jpg -i _d.jpg -i _e.jpg -i _f.jpg -filter_complex "[0][1][2]hstack=3[x];[3][4][5]hstack=3[y];[x][y]vstack" s.jpg

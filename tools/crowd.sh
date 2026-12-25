@@ -1,0 +1,3 @@
+#!/bin/bash
+# the player keeps pushing against him beside the foil: nearest distance to its pole: tools/crowd.sh <outdir> (fresh page)
+bash tools/out.sh $1 "-|var E=G.eva,B=E.buzz,L=(x,z)=>E.lm.localToWorld(new THREE.Vector3(x,0,z)),w=L(8.5,-7);E.said.add('ald_hatch');E._put(E.ex.swc,w.x,w.z,.5);var res=[];for(const [dx,dz] of [[.9,0],[-.9,0],[0,.9],[0,-.9]]){const b=L(8.5+dx,-7+dz);B.reset();B.place(b.x,b.z,0,E.bctx);let mn=9;for(let i=0;i<240;i++){const s=L(8.5+dx*1.75,-7+dz*1.75);if(i<90){E.p.x=B.x+(s.x-w.x)/1.575*.72;E.p.z=B.z+(s.z-w.z)/1.575*.72;}dbg.sim(1/30);mn=Math.min(mn,Math.hypot(B.x-w.x,B.z-w.z))}res.push(mn.toFixed(2)+' '+B.state)}res.join(' | ')"

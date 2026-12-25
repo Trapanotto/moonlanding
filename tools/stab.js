@@ -1,0 +1,3 @@
+(()=>{const W=G.W,T=W.T,gl=W.r.getContext(),w=W.post.w,h=W.post.h;const grab=()=>{G.wall=5;G.renderEva();const a=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);return a};
+const diff=(a,b)=>{let s=0,c=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.abs(a[i+1]-b[i+1]);s+=d;if(d>24)c++;if(d>m)m=d}return[(s/(a.length/4)).toFixed(3),(c/(a.length/4)*100).toFixed(2)+'%',m]};
+const up=T.update;G.dtR=0;G.exp=.9;grab();T.update=()=>0;const ref=grab(),base=diff(ref,grab()),out={base};const c=W.cam.position;for(let l=0;l<9;l++){const s=.0025*2**l*T.N*.05;T.bakeLevel(l,c.x+s,c.z-s);out['L'+l]=diff(ref,grab());T.bakeLevel(l,c.x,c.z)}T.update=up;return out})()

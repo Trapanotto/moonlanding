@@ -1,0 +1,4 @@
+#!/bin/bash
+# his suit in full sun beside photographs 5903 and 5874: tools/suitcmp.sh <outdir> (fresh page)
+bash tools/out.sh $1 "-|window.FM||=G.fov;window.BZ=(x,z,yaw)=>{const w=G.eva.lm.localToWorld(new THREE.Vector3(x,0,z));G.eva.buzz.place(w.x,w.z,yaw,G.eva.bctx)};window.SC=(a,d,ty,f,yaw)=>{BZ(-5,-12,yaw);G.fov=()=>window.FM.call(G,f);cam(-5+Math.sin(a)*d,-12+Math.cos(a)*d,-5,ty,-12,1.2);BZ(-5,-12,yaw);dbg.sim(.1);G.eva.own.mesh.visible=false;return 1};0" "a|SC(.75,3.4,.95,36,Math.PI+.5)" "b|SC(1.57,3.4,.95,36,Math.PI+.1)" "c|SC(2.3,3.4,.95,36,Math.PI-.4)" "d|SC(.6,1.9,1.35,30,Math.PI+.5)" "-|G.fov=window.FM;0"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i ../../ref/AS11-40-5903HR.jpg -i ../../ref/AS11-40-5874HR.jpg -filter_complex "[0]crop=640:900:480:0[a];[1]crop=640:900:480:0[b];[2]crop=640:900:480:0[c];[3]crop=iw*.55:ih*.86:iw*.2:ih*.1,scale=-1:900[p];[4]crop=iw*.36:ih*.52:iw*.55:ih*.22,scale=-1:900[q];[a][p][b][q][c]hstack=5" s.jpg

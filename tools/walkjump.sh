@@ -1,0 +1,3 @@
+#!/bin/bash
+# largest per-frame joint jumps of the second man while he walks away from the ladder: tools/walkjump.sh <outdir> (fresh page)
+timeout 90 node tools/live.mjs $1 "-|dbg.go('eva');dbg.walk();dbg.sim(.2);var E=G.eva,B=E.buzz;E.said.add('ald_hatch');E.dist=20;for(let i=0;i<500;i++){dbg.sim(.1);if(B.state!=='ladder'&&B.state!=='hidden')break}var P=null,M=[],mv=0,X=[];for(let f=0;f<60*25;f++){dbg.sim(1/60);if(B.moving)mv++;B.group.updateMatrixWorld(true);const Q=B.bones.map(b=>b.getWorldPosition(new THREE.Vector3()));if(P)Q.forEach((q,i)=>{const d=q.distanceTo(P[i]);if(d>(M[i]?.[0]||0))M[i]=[+d.toFixed(3),f,B.state,B.moving]});P=Q}JSON.stringify([B.state,mv,M.map((m,i)=>[i,...m]).sort((a,b)=>b[1]-a[1]).slice(0,6)])"

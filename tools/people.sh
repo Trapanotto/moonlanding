@@ -1,0 +1,4 @@
+#!/bin/bash
+# everybody in close-up: tools/people.sh <outdir>
+bash tools/out.sh $1 "-|window.BZ=(x,z,yaw)=>{const w=G.eva.lm.localToWorld(new THREE.Vector3(x,0,z));G.eva.buzz.place(w.x,w.z,yaw,G.eva.bctx)};0" "a|BZ(-5,-12,-2.6);cam(-3.2,-13.6,-5,1.05,-12)" "b|cam(-4.2,-12.9,-5,1.55,-12)" "c|cam(-6.9,-13.0,-5,1.05,-12)" "d|cam(-5.9,-10.2,-5,1.05,-12)" "-|dbg.go('flight');dbg.at(60,0,300);dbg.sim(.1);G.hud.root.style.display='none'" "e|G.gaze={yaw:-1.35,pitch:.02};G.render();G.render()" "f|G.gaze={yaw:-1.45,pitch:-.75};G.render()" "g|G.gaze={yaw:0,pitch:-1.15};G.render()" "h|dbg.go('eva');dbg.walk();G.hud.root.style.display='none';G.eva.pitch=-1.2;dbg.sim(.4)" "i|G.eva.tool=1;G.eva.pitch=-.5;dbg.sim(1.2)"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -i g.jpg -i h.jpg -i i.jpg -filter_complex "[0][1][2]hstack=3[x];[3][4][5]hstack=3[y];[6][7][8]hstack=3[z];[x][y][z]vstack=3,scale=2700:-1" s.jpg

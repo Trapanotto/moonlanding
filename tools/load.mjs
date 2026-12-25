@@ -1,0 +1,3 @@
+// load time in a fresh browser: node tools/load.mjs url [runs]
+import puppeteer from 'puppeteer-core'; const [,,url,n=2]=process.argv;
+for(let i=0;i<n;i++){const b=await puppeteer.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio']});try{const p=await b.newPage();await p.setViewport({width:1920,height:1080});p.on('pageerror',e=>console.log('ERR',e.message));const t=Date.now();await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForFunction('window.ready',{timeout:90000,polling:100});console.log(url,((Date.now()-t)/1000).toFixed(1)+' s');}catch(e){console.log(url,e.message)}finally{await b.close()}}

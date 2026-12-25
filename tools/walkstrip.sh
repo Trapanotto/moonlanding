@@ -1,0 +1,4 @@
+#!/bin/bash
+# six pictures of the second man walking, 0.2 s apart, from the side: tools/walkstrip.sh <outdir> (fresh page)
+bash tools/out.sh $1 "-|window.FM||=G.fov;var E=G.eva,B=E.buzz;E.said.add('ald_hatch');E.dist=20;for(let i=0;i<500;i++){dbg.sim(.1);if(B.state!=='ladder'&&B.state!=='hidden'&&B.moving)break}window.WV=()=>{dbg.sim(.2);const l=E.lm.worldToLocal(new THREE.Vector3(B.x,0,B.z)),y=B.yaw-E.lm.rotation.y+1.6;G.fov=()=>window.FM.call(G,40);cam(l.x-Math.sin(y)*3.4,l.z-Math.cos(y)*3.4,l.x,1.0,l.z,1.2);G.eva.own.mesh.visible=false;return 1};B.moving" "a|WV()" "b|WV()" "c|WV()" "d|WV()" "e|WV()" "f|WV()" "-|G.fov=window.FM;B.moving"
+cd $1; ffmpeg -v error -y -i a.jpg -i b.jpg -i c.jpg -i d.jpg -i e.jpg -i f.jpg -filter_complex "[0]crop=600:900:500:0[a];[1]crop=600:900:500:0[b];[2]crop=600:900:500:0[c];[3]crop=600:900:500:0[d];[4]crop=600:900:500:0[e];[5]crop=600:900:500:0[f];[a][b][c][d][e][f]hstack=6,scale=2500:-1" z.jpg
