@@ -33,12 +33,15 @@ Der Browser öffnet `http://localhost:5173`. Das Spiel wählt die Bildqualität 
 | F, 1, 3 | Foto, Probenschaufel, Flagge |
 | C | Helm- oder Aussensicht |
 | V | Fernsehbild |
+| T | Übersicht: was es zu tun gibt und wo |
 
 | Rover | |
 | --- | --- |
 | W / S, A / D | Gas und Bremse, lenken |
 | Umschalt, Leertaste | Turbo, driften |
 | E | anhalten und aussteigen |
+
+Anzeigen erscheinen nur, wenn sie gerade etwas nützen. Punkte und Sterne stehen nach der Landung, in der Pause und am Ende der Mission.
 
 Beim Golf hält man die Leertaste zum Ausholen und lässt sie zum Schlagen los. P öffnet die Pause, dort lässt sich die Mission auch abschliessen.
 

@@ -53,8 +53,15 @@ canvas.film{filter:sepia(.28) contrast(1.06) saturate(.85)}
 .touch .keys,.touch .hint kbd{display:none}.touch .tasks{top:58px}.touch .gauges{bottom:auto;top:62px;gap:14px;padding:5px 12px 7px}.touch .gauges b{font-size:18px}.touch .gauges div{min-width:3.6em}.touch .hint{bottom:auto;top:128px;font-size:15px}.touch .pop{top:30vh}.touch .tv{top:62px;width:26vw}
 @media(max-height:520px){.menu h1{font-size:52px}.menu{padding:18px 28px}.menu .lead{margin:.6em 0 .8em}.score b{font-size:24px}.touch .tasks{display:none}.res{top:14vh;padding:12px 20px}.res h2{font-size:24px}.res .st{font-size:30px}.timer{top:52px}.timer b{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.pop p,.res{animation:none}}
-.cap.high.on~.arc .score{opacity:0}#ui:has(.arc:not(.hide)) .toast{top:132px}#ui:has(.arc:not(.hide)) .hint{bottom:112px}#ui:has(.arc:not(.hide)) .cap:not(.high):not(.low){bottom:160px}#ui:has(.meter:not(.hide)) .hint{bottom:150px}
+#ui:has(.arc:not(.hide)) .toast{top:132px}#ui:has(.arc:not(.hide)) .hint{bottom:112px}#ui:has(.arc:not(.hide)) .cap:not(.high):not(.low){bottom:160px}#ui:has(.meter:not(.hide)) .hint{bottom:150px}
 button,.stick{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.touch #ui .cap,.touch #ui .cap.high,.touch #ui .cap.low{top:auto;bottom:18px!important;max-width:40vw!important;font-size:15px;z-index:3}.touch #ui .arc .hint,.touch #ui .hint{top:auto;bottom:112px!important;font-size:15px;white-space:normal;max-width:40vw;text-align:center}.touch .cap.high.on~.arc .score{opacity:1}
+.touch #ui .cap,.touch #ui .cap.high,.touch #ui .cap.low{top:auto;bottom:18px!important;max-width:40vw!important;font-size:15px;z-index:3}.touch #ui .arc .hint,.touch #ui .hint{top:auto;bottom:112px!important;font-size:15px;white-space:normal;max-width:40vw;text-align:center}
 @media(orientation:portrait){.touch #ui .cap,.touch #ui .cap.high,.touch #ui .cap.low{bottom:min(356px,46vh)!important;max-width:88vw!important}.touch #ui .arc .hint,.touch #ui .hint{bottom:min(318px,40vh)!important;max-width:88vw}.touch .tasks{top:122px}.touch .tv{top:122px;width:30vw}.touch .timer{top:128px}.touch #ui .toast{top:240px}.touch .menu{background:rgba(0,0,0,.58)}}
 @media(orientation:portrait){.touch #ui:has(.res:not(.hide)) .cap{bottom:min(196px,25vh)!important}.touch #ui:has(.res:not(.hide)) .hint{display:none}}
+/* calm: no boxes behind numbers, nothing jumps */
+.gauges,.touch .gauges{background:none;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.8)}.gauges div{animation:fadein .5s}.gauges b{font-size:24px}.gauges i{height:3px}
+.pop p,.pop .big{font-size:17px;font-weight:500;animation:fadein .4s}.pop p.off{transform:none}.pop b{color:inherit;font-weight:500;color:var(--dim)}
+.mk{animation:fadein .5s;font-size:14px}.mk i{width:6px;height:6px;margin:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}.timer b{font-size:30px;font-weight:600}.timer{top:26px}
+.meter{height:6px;border-radius:3px}.meter i{background:#e9e6dd}.res{animation:fadein .6s;background:rgba(8,8,9,.6)}.res h2{font-size:26px;font-weight:600}.res .st{font-size:26px}
+@keyframes fadein{from{opacity:0}}
+body:not(.touch) .gauges{left:26px;transform:none;bottom:22px;background:rgba(8,8,9,.44);border-radius:4px;padding:8px 16px}.mk.off i{display:none}.touch .gauges{background:rgba(8,8,9,.34)}
