@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
 export function boxUV(g, s = 1) { // planar mapping along the dominant face axis, metres
   g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); const p = g.attributes.position, n = new Float32Array(p.count * 2), a = V(), b = V(), c = V(), N = V();

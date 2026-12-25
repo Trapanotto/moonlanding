@@ -1,6 +1,6 @@
 // Procedural spacecraft materials + the hook that lights standard materials with the baked sun.
 import * as THREE from 'three';
-import { makePass, runPass } from './gpu.js';
+import { makePass, runPass, compilePass } from './gpu.js';
 import { NOISE } from './noise.glsl.js';
 import { TERRAIN_SAMPLE } from './terrain.js';
 import { LOCAL_SHADOW } from './regolith.js';
@@ -28,12 +28,18 @@ export function lunarize(mat, shared, shadow, { dust = 0, off = .018 } = {}) {
   return mat;
 }
 
+const jobs = [];
+// draws the pending textures; until then only their shaders are being translated
+export const fillTextures = () => { for (const j of jobs.splice(0)) j(); };
 function gpuTexture(renderer, size, frag, { srgb = false, uniforms = {} } = {}) {
+  const pass = makePass(frag, uniforms), px = new Uint8Array(size * size * 4); compilePass(renderer, pass);
+  const t = new THREE.DataTexture(px, size, size);
+  jobs.push(() => {
   const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
-  const p = renderer.getRenderTarget(); runPass(renderer, makePass(frag, uniforms), rt);
+  const p = renderer.getRenderTarget(); runPass(renderer, pass, rt);
   // read back into an ordinary texture: clones with their own repeat need a shared CPU source
-  const px = new Uint8Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); renderer.setRenderTarget(p); rt.dispose();
-  const t = new THREE.DataTexture(px, size, size); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8;
+  renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); renderer.setRenderTarget(p); rt.dispose(); pass.dispose(); t.needsUpdate = true; });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t;
 }
 

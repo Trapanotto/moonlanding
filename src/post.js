@@ -14,7 +14,7 @@ export class Post {
         a+=texture(t,vUv+px).rgb+texture(t,vUv-px).rgb+texture(t,vUv+vec2(1,-1)*px).rgb+texture(t,vUv+vec2(-1,1)*px).rgb; o=vec4(a/16.*k,1.); }`,
       { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
     this.u = { t: { value: null }, b: { value: null }, exposure: { value: 0.85 }, time: { value: 0 }, fade: { value: 0 }, visor: { value: 0 }, asp: { value: 1 },
-      sunUv: { value: new THREE.Vector3(0, 0, 0) }, shake: { value: 0 }, bloom: { value: 0.012 }, still: { value: 0 }, desat: { value: 0 }, ao: { value: null }, aoK: { value: 0 } };
+      sunUv: { value: new THREE.Vector3(0, 0, 0) }, tpx: { value: new THREE.Vector2() }, sharp: { value: 0 }, shake: { value: 0 }, bloom: { value: 0.012 }, still: { value: 0 }, desat: { value: 0 }, ao: { value: null }, aoK: { value: 0 } };
     // screen-space ambient occlusion for the cabin: hemisphere samples at two radii, then a depth-aware blur
     this.mAO = makePass(`uniform highp sampler2D d; uniform vec2 px,tn; uniform vec2 nf; out vec4 o;
       float lz(float z){ return nf.x*nf.y/(nf.y-z*(nf.y-nf.x)); }
@@ -25,7 +25,8 @@ export class Post {
         float A=clamp(1.-occ/w*2.1,0.,1.); o=vec4(A); }`, { d: { value: null }, px: { value: new THREE.Vector2() }, tn: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() } });
     this.mAOb = makePass(`uniform sampler2D t; uniform highp sampler2D d; uniform vec2 dir; uniform vec2 nf; out vec4 o; float lz(float z){ return nf.x*nf.y/(nf.y-z*(nf.y-nf.x)); }
       void main(){ float z=lz(texture(d,vUv).r),s=0.,w=0.; for(int i=-4;i<=4;i++){ vec2 u=vUv+dir*float(i); float k=exp(-float(i*i)*.09)*max(1e-4,1.-abs(lz(texture(d,u).r)-z)/(z*.03)); s+=texture(t,u).r*k; w+=k; } o=vec4(s/w); }`, { t: { value: null }, d: { value: null }, dir: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() } });
-    this.mOut = makePass(`uniform sampler2D t,b,ao; uniform float aoK; uniform float exposure,time,fade,visor,asp,bloom,still,desat; uniform vec3 sunUv; out vec4 o;
+    this.mOut = makePass(`uniform sampler2D t,b,ao; uniform float aoK; uniform float exposure,time,fade,visor,asp,bloom,still,desat; uniform vec3 sunUv; uniform vec2 tpx; uniform float sharp; out vec4 o;
+      vec3 tm(vec3 x){ return x/(1.+max(x.r,max(x.g,x.b))); }
       float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       // photographic shoulder with an Ektachrome-like toe
       vec3 film(vec3 x){ x=max(x,0.); vec3 y=1.-exp(-x*(0.86+0.55*x)); float m=max(x.r,max(x.g,x.b)); float k=1.-exp(-m*(0.86+0.55*m)); vec3 hue=x/max(m,1e-4)*k; float hot=smoothstep(2.5,14.,m); return mix(mix(y,hue,0.72),vec3(k),hot*0.55); }
@@ -36,6 +37,9 @@ export class Post {
         float ca=0.0007*r2*2.; // faint lateral colour of real glass
         c=texture(t,uv).rgb; { float R=texture(t,uv+q*ca).r, B=texture(t,uv-q*ca).b; c=mix(vec3(R,c.g,B),c,smoothstep(1.5,5.,max(max(R,B),max(c.r,c.b)))); }
         c=min(max(c,0.),vec3(400.));
+        if(sharp>0.){ // contrast-adaptive sharpening of the enlarged scene, in a compressed range so that highlights do not ring
+          vec3 a=tm(max(texture(t,uv+vec2(tpx.x,0.)).rgb,0.)*2.),b=tm(max(texture(t,uv-vec2(tpx.x,0.)).rgb,0.)*2.),d=tm(max(texture(t,uv+vec2(0.,tpx.y)).rgb,0.)*2.),e=tm(max(texture(t,uv-vec2(0.,tpx.y)).rgb,0.)*2.),m=tm(c*2.);
+          vec3 lo=min(m,min(min(a,b),min(d,e))),hi=max(m,max(max(a,b),max(d,e))); vec3 w=-sqrt(clamp(min(lo,1.-hi)/max(hi,1e-4),0.,1.))*sharp; vec3 q2=clamp((m+(a+b+d+e)*w)/(1.+4.*w),lo*.6,min(hi*1.25,vec3(.995))); c=mix(q2/(1.-max(q2.r,max(q2.g,q2.b)))*.5,c,smoothstep(3.,8.,max(c.r,max(c.g,c.b)))); }
         if(aoK>0.){ float A=texture(ao,uv).r; A=mix(1.,A,aoK*smoothstep(9.,1.5,max(c.r,max(c.g,c.b)))); c*=mix(vec3(A),vec3(1.),.10*(1.-A)); }
         vec3 bl=texture(b,uv).rgb;
         c=c+bl*bloom;
@@ -76,6 +80,7 @@ export class Post {
     for (let i = 0; i < this.N; i++) { const m = this.mDown.uniforms; m.t.value = src.texture; m.px.value.set(1 / sw, 1 / sh); m.first.value = i ? 0 : 1; runPass(r, this.mDown, this.mips[i]); src = this.mips[i]; sw = src.width; sh = src.height; }
     for (let i = this.N - 1; i > 0; i--) { const m = this.mUp.uniforms; m.t.value = this.mips[i].texture; m.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); m.k.value = 0.85; runPass(r, this.mUp, this.mips[i - 1]); }
     u.t.value = this.rt.texture; u.b.value = this.mips[0].texture; u.asp.value = this.w / this.h;
+    u.tpx.value.set(1 / this.w, 1 / this.h); { const k = this.w / Math.max(1, target ? this.w : r.domElement.width); u.sharp.value = k > .995 ? .06 : Math.min(.19, .08 + (1 - k) * .28); }
     runPass(r, this.mOut, target); r.autoClear = ac;
   }
 }

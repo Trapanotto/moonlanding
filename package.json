@@ -1,10 +1,11 @@
 {
   "name": "moonlanding",
-  "version": "1.0.0",
-  "description": "Mondlandung der Apollo 11 aus der Sicht von Neil Armstrong",
+  "version": "2.0.0",
+  "description": "Arcade-Mondlandung mit Rover, Jetpack und Mondgolf im Browser",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node tools/figcheck.mjs && vite build",
+    "figures": "node tools/figures.mjs",
     "preview": "vite preview",
     "start": "vite --open"
   },

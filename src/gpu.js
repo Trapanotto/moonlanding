@@ -20,6 +20,7 @@ export function makePass(fragmentShader, uniforms = {}, extra = {}) {
   });
 }
 
+export function compilePass(renderer, mat) { quad.material = mat; renderer.compile(quadScene, quadCam); }
 export function runPass(renderer, mat, target, layer = 0) {
   quad.material = mat;
   renderer.setRenderTarget(target, layer);

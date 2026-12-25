@@ -1,0 +1,11 @@
+// which shader programs the start waits for: node tools/programs.mjs url [query]
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--disable-gpu-shader-disk-cache']});
+try{const p=await b.newPage();await p.setViewport({width:1600,height:900});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.evaluateOnNewDocument(()=>{const P=WebGL2RenderingContext.prototype,src=new WeakMap(),att=new WeakMap(),L=window.__L=[],M=new Map();const o=(n,f)=>{const g=P[n];P[n]=function(...a){return f.call(this,g,a)}};
+o('shaderSource',function(g,a){src.set(a[0],a[1]);return g.apply(this,a)});o('attachShader',function(g,a){(att.get(a[0])||att.set(a[0],[]).get(a[0])).push(src.get(a[1]));return g.apply(this,a)});
+o('linkProgram',function(g,a){const s=att.get(a[0]).join('\n'),name=(s.match(/#define SHADER_NAME (.*)/)||[])[1]||'?';const e={at:performance.now(),name,len:s.length,defs:[...s.matchAll(/^#define ((?:USE|NUM|ENV|CUBE|DOUBLE|SHADOW|FLIP|STANDARD)\w*.*)$/gm)].map(m=>m[1]).join(','),body:s,wait:0};M.set(a[0],e);L.push(e);return g.apply(this,a)});
+for(const n of ['getProgramParameter','getProgramInfoLog','getActiveUniform','getUniformLocation'])o(n,function(g,a){const t=performance.now(),r=g.apply(this,a),e=M.get(a[0]);if(e)e.wait+=performance.now()-t;return r})});
+await p.goto(process.argv[2]+(process.argv[3]||'?dbg'),{waitUntil:'domcontentloaded',timeout:30000});await p.waitForFunction('window.ready',{timeout:85000,polling:200});
+const L=await p.evaluate(()=>{const u=[...new Set(__L.map(e=>e.body.replace(/^#define (USE|NUM|ENV|CUBE|DOUBLE|FLIP|SHADOW).*$/gm,'').length))];return __L.map(e=>({at:Math.round(e.at),w:Math.round(e.wait),n:e.name,l:e.len,d:e.defs,tail:e.body.replace(/\s+/g,' ').slice(-90)}))});
+console.log('programs',L.length,'wait',L.reduce((a,e)=>a+e.w,0),'ready',await p.evaluate('Math.round(performance.now())'));for(const e of L.sort((a,b)=>b.w-a.w).slice(0,+process.argv[4]||45))console.log(e.w,'@'+e.at,e.n,e.l,e.d.replace(/USE_/g,'').slice(0,210));}catch(e){console.log(e.message)}finally{await b.close()}

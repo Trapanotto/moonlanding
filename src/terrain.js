@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { makePass, runPass } from './gpu.js';
 import { NOISE } from './noise.glsl.js';
-import { SUN_DIR, SUN_TAN, SUN_I, WEST, LITTLE_WEST } from './env.js';
+import { SUN_DIR, SUN_TAN, SUN_I, WEST, LITTLE_WEST, BASE_LOOKUP, FLOAT_LINEAR } from './env.js';
 
 export const LEVELS = 14;
 export const S0 = 0.0025;
@@ -161,6 +161,7 @@ void main(){
 
 const FINAL_FRAG = /* glsl */`
 ${LEVEL_COMMON}
+${BASE_LOOKUP}
 uniform sampler2D uH, uSweep, uB0; uniform sampler2DArray uBase, uData; uniform int uL; uniform vec2 uO, uOC; uniform bool uTop; uniform float uDrop; uniform vec3 uSun;
 out vec4 o;
 float H(ivec2 c){ return texelFetch(uH,clamp(c,ivec2(0),ivec2(uN)-1),0).r; }
@@ -175,7 +176,7 @@ void main(){
   float coarseS=-1e5;
   if(!uTop){
     vec2 uv=(uO+gl_FragCoord.xy*s-uOC)/(texel(uL+1)*uN);
-    coarseS = textureLod(uData,vec3(uv,float(uL+1)),0.).a + textureLod(uBase,vec3(uv,float(uL+1)),0.).r;
+    coarseS = textureLod(uData,vec3(uv,float(uL+1)),0.).a + baseT(uBase,vec3(uv,float(uL+1)));
   }
   // penumbra from the 0.53 degree solar disc
   float v1=1.-smoothstep(-0.5,0.5,(sw.x-h)/(sw.y*0.0105+s*0.12));
@@ -223,19 +224,21 @@ void main(){ // aQ = halfWidth, halfLength, kind, side ; vq in units of the half
 const PROBE_FRAG = /* glsl */`
 ${LEVEL_COMMON}
 ${FEATURES}
+${BASE_LOOKUP}
 uniform sampler2DArray uBase; uniform vec2 uOrigins[LEVELS]; uniform int uL; uniform vec2 uC; uniform float uStep;
 out vec4 o;
 void main(){
   vec2 p=uC+(floor(gl_FragCoord.xy)-32.)*uStep;
   int l=uL; vec2 uv; // finest level that really covers this point: the levels are centred on the camera, the question may be about somebody far away
   for(int i=0;i<LEVELS;i++){ uv=(p-uOrigins[l])/(texel(l)*uN); vec2 e=min(uv,1.-uv); if(min(e.x,e.y)>.012||l>=LEVELS-1) break; l++; }
-  float h=textureLod(uBase,vec3(uv,float(l)),0.).r;
+  float h=baseT(uBase,vec3(uv,float(l)));
   o=vec4(h,0.,0.,1.);
 }`;
 
 // Shared by every material that needs terrain height or baked sun visibility.
 export const TERRAIN_SAMPLE = /* glsl */`
 #define LEVELS ${LEVELS}
+${BASE_LOOKUP}
 uniform highp sampler2DArray uBase; uniform highp sampler2DArray uData; uniform vec2 uOrigins[LEVELS]; uniform float uN; uniform float uLmin; uniform vec3 uCam;
 float tTexel(float l){ return ${S0.toFixed(4)}*exp2(l); }
 float tLevel(vec2 p){
@@ -245,13 +248,13 @@ float tLevel(vec2 p){
 vec3 tUv(vec2 p,int l){ return vec3((p-uOrigins[l])/(tTexel(float(l))*uN), float(l)); }
 float tHeightL(vec2 p,float lf){
   lf=clamp(lf,0.,float(LEVELS-1)); int l=int(floor(lf)); float f=smoothstep(0.55,1.,lf-float(l));
-  float h=textureLod(uBase,tUv(p,l),0.).r;
-  if(f>0. && l<LEVELS-1) h=mix(h,textureLod(uBase,tUv(p,l+1),0.).r,f);
+  float h=baseT(uBase,tUv(p,l));
+  if(f>0. && l<LEVELS-1) h=mix(h,baseT(uBase,tUv(p,l+1)),f);
   return h;
 }
 float terrainSun(vec3 w){ // sun visibility for an object point at world position w
   float lf=clamp(tLevel(w.xz),0.,float(LEVELS-1)); int l=int(floor(lf)); vec3 uv=tUv(w.xz,l);
-  float S=textureLod(uData,uv,0.).a+textureLod(uBase,uv,0.).r;
+  float S=textureLod(uData,uv,0.).a+baseT(uBase,uv);
   float soft=0.03+tTexel(float(l))*0.6;
   return 1.-smoothstep(-soft,soft,S-w.y);
 }
@@ -267,7 +270,7 @@ export class Terrain {
       if (mips) rt.texture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
       return rt;
     };
-    this.base = arr(THREE.RedFormat, THREE.FloatType, false);
+    this.base = arr(THREE.RedFormat, THREE.FloatType, false); if (!FLOAT_LINEAR) this.base.texture.minFilter = this.base.texture.magFilter = THREE.NearestFilter;
     this.data = arr(THREE.RGBAFormat, THREE.HalfFloatType, true);
     const tmp = (fmt, depth = false) => new THREE.WebGLRenderTarget(N, N, { format: fmt, type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: depth, generateMipmaps: false });
     this.tmpBase = tmp(THREE.RedFormat); this.tmpData = new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });

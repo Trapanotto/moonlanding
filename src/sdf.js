@@ -1,6 +1,7 @@
 // Naive surface nets over a signed distance function; used for gloves and pressure suits.
 import * as THREE from 'three';
 import { drape, limbCoord } from './cloth.js';
+import { baked } from './figures.js';
 const st = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, bendIn = (a, j, b) => { const v = [0, 1, 2].map(i => (a[i] + b[i]) / 2 - j[i]), l = Math.hypot(...v); return v.map(q => q / l); };
 export const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 export function cap(p, a, b, ra, rb = ra) { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], x = p[0] - a[0], y = p[1] - a[1], z = p[2] - a[2]; const t = Math.min(1, Math.max(0, (x * bx + y * by + z * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(x - bx * t, y - by * t, z - bz * t) - (ra + (rb - ra) * t); }
@@ -30,7 +31,7 @@ const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4
 
 const wr = (x, y, z) => Math.sin(x * 61 + Math.sin(y * 47) * 1.6) * Math.sin(y * 83 + z * 31) * Math.sin(z * 59 + x * 23);
 // Gloved hand gripping a bar along y at the origin. side = +1 right hand.
-export function gloveGeometry(side = 1, cell = .0032, curl = 1, eva = false, slv = 1) {
+function gloveGeometry_(side = 1, cell = .0032, curl = 1, eva = false, slv = 1) {
   const s = side, R = .030;
   const fingers = []; for (let i = 0; i < 4; i++) { const y = .036 - i * .0245, r = [.0125, .0132, .0128, .0112][i], pts = []; const len = [.95, 1.05, 1, .85][i];
     const base = [s * .046, y * 1.04, .012]; pts.push(base); const a0 = .15; for (let k = 1; k <= 3; k++) { const a = a0 + k * 1.02 * len * curl; pts.push([s * (Math.cos(a) * (R + r * .9)), y - k * .001, -Math.sin(a) * (R + r * .9) + .004]); } fingers.push([pts, r]); }
@@ -51,7 +52,7 @@ export function gloveGeometry(side = 1, cell = .0032, curl = 1, eva = false, slv
   return drape(G, (x, y, z) => { const q = c(x * s, y, z); return [q[0], q[1] + (eva ? .33 : .1), eva ? st(.155, .215, z) : st(.12, .16, z), eva ? .72 : .5]; });
 }
 // A7L pressure suit, standing. opts: plss, arms pose. Origin at the soles, facing -z.
-export function suitGeometry({ plss = true, pose = 'stand', helmet = true, arms = true, rcu = true, boots = true, slim = 1, cell = .014 } = {}) {
+function suitGeometry_({ plss = true, pose = 'stand', helmet = true, arms = true, rcu = true, boots = true, slim = 1, cell = .014 } = {}) {
   const L = pose === 'stand' ? { el: [-.33, 1.12, -.06], wr: [-.30, .93, -.26], er: [.33, 1.12, -.06], wrr: [.30, .93, -.26] } : { el: [-.36, 1.16, -.10], wr: [-.24, 1.10, -.36], er: [.36, 1.16, -.10], wrr: [.24, 1.10, -.36] };
   const f = p => {
     const fold = (t, a, w) => (rcu ? 1 : 0) * a * Math.sin(t * w + Math.sin(p[0] * 21 + p[2] * 17) * 1.1);
@@ -85,7 +86,7 @@ export const crown = (e, sh) => { const w = [0, 1, 2].map(i => sh[i] - e[i]), l 
 export const FLY = { el: [-.385, 1.085, .115], er: [.385, 1.085, .115], gl: [-.30, 1.13, -.22], gr: [.30, 1.13, -.22] };
 // gathered cloth over the shoulder and the seam of the armhole
 const shf = (x, y, z) => { const a = Math.atan2(z - .015, y - 1.33), t = Math.min(1, Math.max(0, (x - .13) / .05)), w = x * 95 + 1.7 * Math.sin(a * 2.3 + 1) + .9 * Math.sin(a * 5.1); return .0042 * t * Math.sin(w) * (.6 + .4 * Math.sin(a * 3.1 + 2)) + .0022 * Math.sin(a * 17 + x * 40) * Math.sin(x * 60 + 1) - .0040 * Math.exp(-(((x - .150 - .012 * Math.sin(a * 1.5)) / .0075) ** 2)); };
-export function cabinSuit(cell = .0105, arms = true) {
+function cabinSuit_(cell = .0105, arms = true) {
   const crw = [-1, 1].map(s => crown([s * .385, 1.085, .115], [s * .185, 1.375, .015])), f = p => {
     const an = Math.atan2(p[0], p[2]);
     let d = cap(p, [0, 1.02, .01], [0, 1.27, .02], .150, .165); d = smin(d, rbx(p, [0, 1.20, .01], [.180, .22, .125], .10), .06); d = smin(d, rbx(p, [0, 1.40, .01], [.155, .045, .10], .044), .07);
@@ -106,7 +107,7 @@ export function cabinSuit(cell = .0105, arms = true) {
 const smax = (a, b, k) => -smin(-a, -b, k), ell = (p, c, r) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2], l = Math.hypot(x, y, z), m = Math.hypot(x / r[0], y / r[1], z / r[2]); return l < 1e-6 ? -Math.min(...r) : l * (l - 1) / m; };
 const EYEP = [.0315, .008, -.0735];
 // face and communications carrier of the second crewman: { skin, cap } geometries, face toward -z
-export function cabinHead(cell = .0030) {
+function cabinHead_(cell = .0030) {
   const skull = p => { let d = ell(p, [0, .040, .012], [.077, .100, .099]); d = smin(d, rbx(p, [0, -.040, -.024], [.050 - .10 * Math.max(0, -.045 - p[1]), .058, .060], .036), .038); d = smin(d, ell(p, [0, -.086, -.071], [.024, .019, .0215]), .030); return smin(d, cap(p, [0, -.05, .030], [0, -.16, .042], .056, .062), .035); };
   const face = p => { const ax = Math.abs(p[0]), q = [ax, p[1], p[2]]; let d = skull(p);
     d = smin(d, ell(q, [.0415, -.0125, -.0545], [.0155, .0115, .0175]), .024); d = smin(d, cap(q, [.0475, .027, -.0560], [.0510, -.006, -.0520], .0065, .0070), .016); // cheek bones
@@ -135,11 +136,13 @@ export function cabinHead(cell = .0030) {
 }
 const capEdge = y => y > .045 ? -.062 - (.105 - y) * -.35 * 0 - Math.max(0, y - .07) * 1.2 : y > -.05 ? -.045 : -.045 + (-.05 - y) * .45;
 // the commander's own arm: wrist, elbow, shoulder
-export function sleeveGeometry(w, e, sh, cell = .0072) {
+function sleeveGeometry_(w, e, sh, cell = .0072) {
   const top = p => { const x = p[0] - sh[0], y = p[1] - sh[1], z = p[2] - sh[2], t = Math.exp(-(x * x + y * y + z * z) / .012), a = x * 62 + 1.5 * Math.sin(z * 31 + 1) + .8 * Math.sin(z * 67 + y * 20); return t * (.0052 * Math.sin(a) + .0026 * Math.sin(z * 88 + 2 * Math.sin(x * 40) + 2)); };
   const cr = crown(e, sh), ud = [0, 1, 2].map(i => sh[i] - e[i]), ul = Math.hypot(...ud), seam = p => { const q = [0, 1, 2].map(i => p[i] - e[i]), t = (q[0] * ud[0] + q[1] * ud[1] + q[2] * ud[2]) / ul, r = [0, 1, 2].map(i => q[i] - ud[i] / ul * t), a = Math.atan2(r[1], r[0] + .4 * r[2]), v = t - ul + .030 + .006 * Math.sin(a * 2); return -.0052 * Math.exp(-((v / .0042) ** 2)) - .0035 * Math.exp(-(((v - .013) / .005) ** 2)) + .0022 * Math.sin(a * 9 + 1.8 * Math.sin(a * 3)) * Math.exp(-(((v - .040) / .034) ** 2)) + .0018 * Math.sin(a * 7 + 2 * Math.sin(a * 2 + 1) + v * 20) * Math.exp(-(((v + .040) / .034) ** 2)); }, f = p => Math.max(.128 - Math.hypot(p[0] + .60, p[2] - .19), smin(cap(p, w, e, .050, .068), cap(p, e, sh, .066, .060), .022) + top(p) + cr(p) * .42 + seam(p) + .0011 * wr(p[0] * .5, p[1] * .5, p[2] * .5)), P = [w, e, sh], lo = [0, 1, 2].map(i => Math.min(...P.map(q => q[i])) - .11), hi = [0, 1, 2].map(i => Math.max(...P.map(q => q[i])) + .11);
   const c = limbCoord(sh, e, w, bendIn(sh, e, w), w[0] > e[0] ? 1 : -1, w[0] > e[0] ? 0 : .37), wl = Math.hypot(w[0] - e[0], w[1] - e[1], w[2] - e[2]);
   return drape(mesh(f, lo, hi, cell, (p, n) => { let o = 0; for (const [h, k] of [[.018, .34], [.05, .30]]) o += k * Math.min(1, Math.max(0, 1 - f([p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h]) / h)); return [.70, .69, .655].map(v => v * (1 - o) ** 1.4); }), (x, y, z) => { const q = c(x, y, z), d = Math.hypot(x - w[0], y - w[1], z - w[2]); const s0 = .40 + (w[0] > e[0] ? 0 : .37) - Math.hypot(sh[0] - e[0], sh[1] - e[1], sh[2] - e[2]); return q[1] < s0 - .040 ? [(z - sh[2]) * .75 + .1, .22 + (x - sh[0]) * .55, st(s0 - .040, s0 - .056, q[1]), .42] : [q[0], q[1], st(.01, .06, d) * st(s0 - .044, s0 + .012, q[1]), .85]; });
 }
 // upper arm of the walking suit along +z, elbow at the origin, shoulder at z = .34
-export const upperArm = (cell = .0065) => { const c = limbCoord([0, 0, .34], [0, 0, 0], [0, 0, -.2], [0, -1, 0]), f = p => { const a = Math.atan2(p[1], p[0]), z = p[2], b = Math.hypot(p[0], p[1]), G = (c, w) => Math.exp(-(((z - c) / w) ** 2)); return cap(p, [0, 0, 0], [0, 0, .34], .068, .084) + .0011 * wr(p[0] * .5, p[1] * .5, p[2] * .5) + .0034 * Math.sin(a * 8 + 2.2 * Math.sin(a * 2 + 1)) * G(.325, .034) * st(.02, .06, b) + .0040 * G(.366, .0055) + .0032 * Math.sin(p[0] * 62 + 1.7 * Math.sin(p[1] * 47) + 1) * st(.36, .40, z) - .0022 * Math.exp(-((p[0] / .020) ** 4)) * st(.30, .33, z); }; return drape(mesh(f, [-.12, -.12, -.10], [.12, .12, .46], .0045, (p, n) => { let o = 0; for (const h of [.008, .024, .05]) o += .27 * Math.min(1, Math.max(0, 1 - f([p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h]) / h)); return [.432, .426, .408].map(v => v * (1.08 - o) ** 1.35); }), (x, y, z) => { const q = c(x, y, z); return [q[0], q[1], st(-.07, 0, z), 1]; }); };
+const upperArm_ = (cell = .0065) => { const c = limbCoord([0, 0, .34], [0, 0, 0], [0, 0, -.2], [0, -1, 0]), f = p => { const a = Math.atan2(p[1], p[0]), z = p[2], b = Math.hypot(p[0], p[1]), G = (c, w) => Math.exp(-(((z - c) / w) ** 2)); return cap(p, [0, 0, 0], [0, 0, .34], .068, .084) + .0011 * wr(p[0] * .5, p[1] * .5, p[2] * .5) + .0034 * Math.sin(a * 8 + 2.2 * Math.sin(a * 2 + 1)) * G(.325, .034) * st(.02, .06, b) + .0040 * G(.366, .0055) + .0032 * Math.sin(p[0] * 62 + 1.7 * Math.sin(p[1] * 47) + 1) * st(.36, .40, z) - .0022 * Math.exp(-((p[0] / .020) ** 4)) * st(.30, .33, z); }; return drape(mesh(f, [-.12, -.12, -.10], [.12, .12, .46], .0045, (p, n) => { let o = 0; for (const h of [.008, .024, .05]) o += .27 * Math.min(1, Math.max(0, 1 - f([p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h]) / h)); return [.432, .426, .408].map(v => v * (1.08 - o) ** 1.35); }), (x, y, z) => { const q = c(x, y, z); return [q[0], q[1], st(-.07, 0, z), 1]; }); };
+
+export const gloveGeometry = baked('glove', gloveGeometry_), suitGeometry = baked('suit', suitGeometry_), cabinSuit = baked('cabinSuit', cabinSuit_), cabinHead = baked('head', cabinHead_), sleeveGeometry = baked('sleeve', sleeveGeometry_), upperArm = baked('upperArm', upperArm_);

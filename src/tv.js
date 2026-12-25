@@ -24,7 +24,7 @@ export class TV {
     this.air += dt; const up = this.air < 5; if (up !== this.up) { this.up = up; this.cv.classList.toggle('flip', up); this.cv.nextSibling.textContent = up ? 'Fernsehbild: Die Kamera hängt kopfüber, Houston dreht das Bild gleich' : 'Fernsehbild, live zur Erde'; } this.t += dt; if (this.t < .1 || this.busy) return; this.t = 0; this._shoot();
   }
   _shoot() {
-    const { W, E, cam } = this, B = E.buzz, own = B.state === 'hidden', r = W.r, lm = W.lm, body = E.own.full, hide = [E.hands, E.railR, E.railL, E.scoop, W.dust.mesh].map(o => [o, o.visible]);
+    const { W, E, cam } = this, B = E.buzz, own = B.state === 'hidden', r = W.r, lm = W.lm, body = E.own.full, hide = [E.hands, E.railR, E.railL, E.scoop, W.dust.mesh, B.twin].map(o => [o, o.visible]);
     cam.position.copy(lm.localToWorld(V(-2.75, 1.42, -3.30))); cam.lookAt(lm.localToWorld(V(.20, 1.62, -4.05))); cam.updateMatrixWorld();
     const home = body.parent; hide.forEach(([o]) => { o.visible = false; }); if (own) { B.mime(E); B.visMat.uniforms.uK.value = .02; B.mat.userData.uDust.value = .08; B.group.visible = true; } else W.scene.add(body); const vis = lm.visible; lm.visible = true; W.T.buildLOD(cam, W.groundY);
     const ac = r.autoClear; r.autoClear = true; r.setRenderTarget(this.rt); r.render(W.scene, cam); if (own) B.reset(); else home.add(body); hide.forEach(([o, v]) => { o.visible = v; }); lm.visible = vis;

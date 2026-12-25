@@ -20,6 +20,7 @@ class SunMap {
     this.cam = new THREE.OrthographicCamera(-width / 2, width / 2, width / 2, -width / 2, 0, range); this.size = size;
     this.mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false });
   }
+  setRange(r, off = r * .45) { this.range = r; this.off = off; this.cam.far = r; this.cam.updateProjectionMatrix(); }
   setWidth(w) { this.w = w; const c = this.cam; c.left = c.bottom = -w / 2; c.right = c.top = w / 2; c.updateProjectionMatrix(); }
   render(r, scene, center, uMat, uInfo, on) {
     uInfo.value.set(1 / this.size, this.range, on ? 1 : 0, this.w); if (!on) return;
@@ -47,7 +48,7 @@ export class World {
     this.sun = new THREE.DirectionalLight(0xfffaf0, SUN_I * 1.9); this.sun.position.copy(SUN_DIR).multiplyScalar(100); this.scene.add(this.sun, this.sun.target);
     this.tex = makeTextures(r);
     this.lm = buildLM(this.tex, this.T.shared, this.sh); this.scene.add(this.lm);
-    this.mapA = new SunMap(4096, 16, 110); this.mapB = new SunMap(1536, 4.6, 40);
+    this.mapA = new SunMap(this.q.mapA || 4096, 16, 110); this.mapB = new SunMap(this.q.mapB || 1536, 4.6, 40);
     this.sh.uShMapA.value = this.mapA.rt.depthTexture; this.sh.uShMapB.value = this.mapB.rt.depthTexture;
     this.pm = new THREE.PMREMGenerator(r); this.cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }); this.cube = new THREE.CubeCamera(.3, 30000, this.cubeRT);
     this.sky = new Sky(this.scene); this.dust = new Dust(this.scene, this.T.shared, this.sh); this.dust.mesh.visible = false;
@@ -56,7 +57,8 @@ export class World {
     this.resize();
   }
   resize(w = innerWidth, h = innerHeight) {
-    const s = Math.min(devicePixelRatio || 1, 2) * this.q.scale; this.r.setPixelRatio(1); this.r.setSize(Math.round(w * s), Math.round(h * s), false); this.r.domElement.style.width = w + 'px'; this.r.domElement.style.height = h + 'px';
+    const o = Math.min(devicePixelRatio || 1, 2), s = o * this.q.scale; this.r.setPixelRatio(1); const cw = Math.round(w * o), ch = Math.round(h * o); if (this.r.domElement.width !== cw || this.r.domElement.height !== ch) this.r.setSize(cw, ch, false); // the picture keeps the pixels of the screen, only the scene inside may be drawn smaller
+    this.r.domElement.style.width = w + 'px'; this.r.domElement.style.height = h + 'px';
     this.post.setSize(Math.round(w * s), Math.round(h * s)); for (const c of [this.cam, this.nearCam]) { c.aspect = w / h; c.updateProjectionMatrix(); }
   }
   teleport(p) { // rebuild every level around a new position (used at start-up and at cuts)
@@ -73,7 +75,7 @@ export class World {
     const { r, T, cam } = this; r.info.reset(); cam.updateMatrixWorld(); this.sky.update(cam);
     this.rocks.update(cam.position, height); this.baked = T.update(cam.position, height, budget);
     T.uDy.value = Math.max(0, cam.position.y - this.groundY - 2); T.buildLOD(cam, this.groundY);
-    if (this.shadowOn) {
+    this.nA = (this.nA || 0) + 1; if (this.shadowOn && (!this.q.lite || !this.still || this.nA % 3 === 0)) {
       const vis = this.lm.visible, c = this.lm.localToWorld(new THREE.Vector3(0, 3.1, -.2)); this.lm.visible = true; const par = this.lm.parent; this.casters.add(this.lm); const more = [this.extraCasters, ...this.moreCasters].filter(o => o?.visible), home = more.map(o => o.parent), thin = more.map(o => o.userData.pole).filter(Boolean); for (const o of more) this.casters.add(o); for (const o of thin) o.scale.set(2, 1, 2); /* a pole thinner than two texels would cast a dotted shadow */ this.casters.updateMatrixWorld(true);
       this.mapA.render(r, this.casters, c, this.sh.uShMatA, this.sh.uShA, true); par.add(this.lm); for (const o of thin) o.scale.set(1, 1, 1); more.forEach((o, i) => { home[i] ? home[i].add(o) : this.casters.remove(o); o.updateMatrixWorld(true); }); this.lm.visible = vis;
     }

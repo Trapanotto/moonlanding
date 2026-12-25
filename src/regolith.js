@@ -6,6 +6,7 @@ import { SUN_DIR, SUN_I } from './env.js';
 
 // Lommel-Seeliger / Lambert mix with a Hapke-like opposition surge: regolith throws light back
 // toward the sun, which gives the bright halo around the observer's own shadow.
+import { LITE } from './quality.js';
 export const REGOLITH = /* glsl */`
 float phaseFn(float cg){
   float g=acos(clamp(cg,-1.,1.));
@@ -35,12 +36,12 @@ float shLookup(highp sampler2D m,mat4 M,vec4 I,vec3 w){
   float far=max(q.z*I.y*0.0093*0.5,0.02)/I.w; // widest penumbra possible at this range
   if(any(lessThan(q.xy,vec2(-far)))||any(greaterThan(q.xy,vec2(1.+far)))||q.z<0.) return 1.;
   float z=q.z-0.012/I.y, a=shIGN(gl_FragCoord.xy)*6.2831853, bd=0.,bn=0.;
-  for(int i=0;i<16;i++){ float r=i<6?.32*sqrt(float(i)/6.):sqrt((float(i)-5.5)/10.),t=a+float(i)*2.399963; vec2 u=q.xy+vec2(cos(t),sin(t))*r*far;
+  for(int i=0;i<${LITE ? 7 : 16};i++){ float r=${LITE ? 'sqrt(float(i)/6.)' : 'i<6?.32*sqrt(float(i)/6.):sqrt((float(i)-5.5)/10.)'},t=a+float(i)*2.399963; vec2 u=q.xy+vec2(cos(t),sin(t))*r*far;
     if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)))) continue; float d=textureLod(m,u,0.).r; if(d<min(z,.9999)){bd+=d;bn+=1.;} }
   if(bn<0.5) return 1.;
   float pen=max((q.z-bd/bn)*I.y*0.0093*0.5/I.w,I.x*mix(2.6,1.1,smoothstep(.5,2.2,distance(cameraPosition,w)))), s=0.; // close to the eye the texels of the map would show
-  for(int i=0;i<20;i++){ float r=sqrt((float(i)+.5)/20.),t=a+float(i)*2.399963; s+=shTap(m,q.xy+vec2(cos(t),sin(t))*r*pen,z,I.x); }
-  return s/20.;
+  for(int i=0;i<${LITE ? 7 : 20};i++){ float r=sqrt((float(i)+.5)/${LITE ? 7 : 20}.),t=a+float(i)*2.399963; s+=shTap(m,q.xy+vec2(cos(t),sin(t))*r*pen,z,I.x); }
+  return s/${LITE ? 7 : 20}.;
 }
 float localSun(vec3 w){ return min(shLookup(uShMapA,uShMatA,uShA,w),shLookup(uShMapB,uShMatB,uShB,w)); }`;
 
@@ -108,9 +109,9 @@ export function makeTerrainMaterial(terrain, shadow, fx) {
         { // grain between the texels of the map and the pixels: keeps the middle distance crisp instead of smeared
           float hi=1.-smoothstep(5.,13.,cameraPosition.y-vW.y);
           if(hi>0.){ float mn=sqrt(max(length(gX)*length(gY),1e-9)),tx=tTexel(max(lf-1.,0.)),la=.016; vec2 g=vec2(0.);
-            for(int i=0;i<6;i++){ float w=smoothstep(1.6,3.5,la/mn)*(1.-smoothstep(5.,14.,la/tx)); if(w>0.) g+=w*vec2(gnoise(p/la,uint(60+i)),gnoise(p/la+31.,uint(70+i))); la*=2.1; }
+            for(int i=0;i<${LITE ? 3 : 6};i++){ float w=smoothstep(1.6,3.5,la/mn)*(1.-smoothstep(5.,14.,la/tx)); if(w>0.) g+=w*vec2(gnoise(p/la,uint(60+i)),gnoise(p/la+31.,uint(70+i))); la*=2.1; }
             n=normalize(n+vec3(g.x,0.,g.y)*.115*hi); E*=clamp(1.+g.y*.55*hi,.2,1.9); } }
-        if(dist>4.&&dist<130.&&cameraPosition.y-vW.y<14.){ // clods too small and too many for real geometry
+        if(${!LITE}&&dist>4.&&dist<130.&&cameraPosition.y-vW.y<14.){ // clods too small and too many for real geometry
           float lat=max(min(length(gX),length(gY)),1e-4), near=smoothstep(4.,8.,dist); vec4 dm=dataAt(p,lf+2.); vec2 sl=clamp(dm.xy,-.35,.35); vec3 N; float tn, vis=smoothstep(.15,.7,dm.z/max(dot(normalize(vec3(-dm.x,1.,-dm.y)),uSun),.06));
           vec3 S=uSun; float hd=clamp(.75+.7*gnoise(p/7.,81u)+.4*gnoise(p/1.7,82u),0.15,1.6);
           for(int k=0;k<2;k++){ float s=k==0?.17:.62, r0=k==0?.007:.022, r1=k==0?.030:.085, pr=(k==0?.30:.20)*hd; uint sd=uint(90+k*9); if(lat>r1*1.6) continue;

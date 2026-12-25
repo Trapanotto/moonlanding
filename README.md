@@ -1,8 +1,8 @@
 # Eagle: Mondlandung im Browser
 
-Die letzten 150 Meter der Apollo-11-Landung aus der Sicht von Neil Armstrong, danach der Ausstieg über die Leiter, ein Spaziergang mit Buzz Aldrin im Meer der Ruhe und der Rückstart. Die eigene Landung lässt sich am Ende als Film von außen ansehen. Wer zurückgestartet ist, sieht darin auch den Start der Aufstiegsstufe.
+Lande die Mondfähre von Hand, von aussen gesehen: Schub, Lage und Drift liegen ganz bei dir, nichts richtet sich von selbst auf, und der Treibstoff ist knapp. Drei Sterne gibt es nur, wenn du weich, gerade und mitten auf dem Kreuz aufsetzt. Danach steigst du aus und siehst den Mond durch den Helm: hüpfen, mit dem Jetpack fliegen, Rover fahren, Golf spielen, Kisten und Kristalle sammeln und die Aufgaben von Apollo 11 erledigen. Das Fernsehbild überträgt live zur Erde.
 
-**Im Browser spielen:** https://trapanotto.github.io/moonlanding/ (am besten mit Maus, Tastatur und einer schnellen Grafikkarte)
+**Im Browser spielen:** https://trapanotto.github.io/moonlanding/
 
 ## Starten
 
@@ -11,44 +11,47 @@ npm install
 npm start
 ```
 
-Der Browser öffnet `http://localhost:5173`. Empfohlen sind Chrome oder Edge und eine eigenständige Grafikkarte. Für schwächere Rechner gibt es im Titelbild die Qualitätsstufen Mittel und Niedrig.
+Der Browser öffnet `http://localhost:5173`. Das Spiel wählt die Bildqualität selbst und zeichnet die Szene bei Bedarf kleiner, damit es flüssig bleibt; das Bild wird danach scharf auf die volle Auflösung gebracht. Handys und Tablets bekommen einen Steuerknüppel und Knöpfe.
 
-`npm run build` legt eine fertige Fassung in `dist/` ab. Sie läuft auf jedem Webserver und in jedem Unterordner, aber nicht per Doppelklick auf die Datei. `npm run preview` zeigt sie lokal an.
+`npm run build` legt eine fertige Fassung in `dist/` ab. Sie läuft auf jedem Webserver und in jedem Unterordner, aber nicht per Doppelklick auf die Datei.
 
 ## Steuerung
 
 | Landung | |
 | --- | --- |
-| W / S | Nase senken, Nase heben |
-| A / D | nach links, nach rechts |
-| Q / E | gieren |
-| R / F | Sinkrate verringern, erhöhen (je 0,3 m/s) |
-| Leertaste | Triebwerk aus nach Bodenkontakt |
-| Maus | umsehen |
-| H | Hilfen ein oder aus |
+| W A S D | Fähre in diese Richtung kippen |
+| Leertaste | Haupttriebwerk |
+| Umschalt | dazu: Turboschub |
+| Q / E | um die Hochachse drehen |
+| R | sofort neu starten |
 
 | Mond | |
 | --- | --- |
-| W A S D | gehen, auf der Leiter hoch und runter |
-| Umschalt | in weiten Sätzen laufen |
-| Leertaste | springen |
-| E | benutzen |
-| 1 / 2 / 3 | Probenschaufel, Kamera, Flagge |
-| V | Fernsehbild ein oder aus |
+| W A S D, Umschalt | laufen, rennen |
+| Leertaste | hüpfen, in der Luft halten: Jetpack |
+| E | benutzen, in den Rover steigen, Golf spielen |
+| F, 1, 3 | Foto, Probenschaufel, Flagge |
+| C | Helm- oder Aussensicht |
+| V | Fernsehbild |
 
-| Rückstart | |
+| Rover | |
 | --- | --- |
-| Leertaste | Countdown beginnen, dann zünden |
-| Maus | umsehen |
+| W / S, A / D | Gas und Bremse, lenken |
+| Umschalt, Leertaste | Turbo, driften |
+| E | anhalten und aussteigen |
 
-T zeigt die Tasten an, P oder Esc öffnet die Pause. Ein Gamepad wird ebenfalls erkannt.
+Beim Golf hält man die Leertaste zum Ausholen und lässt sie zum Schlagen los. P öffnet die Pause, dort lässt sich die Mission auch abschliessen.
 
-## Aufgaben auf dem Mond
+## Der ursprüngliche Simulator
 
-Fernsehkamera ausklappen, Bodenproben, Fotos, Flagge, Seismometer und Laserreflektor aus dem Heck der Fähre holen und aufstellen, Plakette lesen, Erde finden. Wer an der Leiter zweimal E drückt, beendet den Ausstieg. Danach folgt der Rückstart. Wer die Flagge aufstellt, hört Houston dazu und danach das Telefonat mit Präsident Nixon.
+Die erste Fassung mit der Landung aus dem Cockpit, dem Rückstart und dem Landefilm ist weiterhin dabei: `?klassisch` an die Adresse hängen.
 
 ## Aufbau
 
+- `src/main.js`: wählt zwischen Arcade (`src/play/start.js`) und Simulator (`src/classic.js`)
+- `src/play/`: Flug (`lander.js`), Ablauf und Punkte (`game.js`), Rover, Golf, Sammeln und Rennen (`rover.js`, `golf.js`, `hunt.js`), Eingabe samt Touch (`controls.js`)
+- `src/quality.js`: Qualitätsstufen und automatische Wahl
+- `src/figures.bin`: vorberechnete Figuren (`npm run figures`), dadurch startet das Spiel schneller
 - `src/flight.js`: Flugphysik, Hilfen, Treibstoff
 - `src/terrain.js`, `src/regolith.js`, `src/rocks.js`: Gelände (samt Boden unter den Landetellern), Bodenmaterial, Felsen
 - `src/lm.js`, `src/lmskin.js`: Mondfähre außen
